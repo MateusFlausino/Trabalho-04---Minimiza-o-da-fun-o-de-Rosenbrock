@@ -21,7 +21,7 @@ async function createMainWindow() {
     minHeight: 760,
     autoHideMenuBar: true,
     backgroundColor: "#173a55",
-    title: "Trabalho 03",
+    title: "Trabalho 04",
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,

@@ -1,7 +1,7 @@
 {
-  "name": "trabalho-3",
+  "name": "trabalho-4",
   "version": "1.0.0",
-  "description": "Trabalho 03 - Maximizacao com 2 variaveis",
+  "description": "Trabalho 04 - Minimizacao da funcao de Rosenbrock",
   "type": "module",
   "main": "electron/main.js",
   "scripts": {
@@ -14,8 +14,8 @@
   "keywords": [
     "algoritmo-genetico",
     "tomassini",
-    "ga",
-    "game"
+    "rosenbrock",
+    "minimizacao"
   ],
   "author": "",
   "license": "ISC",
@@ -27,8 +27,8 @@
     "electron-builder": "^26.8.1"
   },
   "build": {
-    "appId": "br.edu.ufu.trabalho3",
-    "productName": "Trabalho 03",
+    "appId": "br.edu.ufu.trabalho4",
+    "productName": "Trabalho 04",
     "directories": {
       "output": "dist"
     },
@@ -42,7 +42,7 @@
       "package.json"
     ],
     "win": {
-      "artifactName": "Trabalho-03-portable-${version}.${ext}",
+      "artifactName": "Trabalho-04-portable-${version}.${ext}",
       "signAndEditExecutable": false,
       "target": [
         "portable"
