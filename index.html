@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trabalho 03</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="page-shell">
+      <header class="hero panel">
+        <div class="hero-header">
+          <div class="hero-copy">
+            <p class="eyebrow">Curso de Mestrado Academico em Engenharia Eletrica</p>
+            <h1>Trabalho 04 - Minimiza&ccedil;&atilde;o da Fun&ccedil;&atilde;o de Rosenbrock</h1>
+            <p class="lead">12612EEL011 - Mateus Flausino Concei&ccedil;&atilde;o</p>
+          </div>
+          <div class="hero-divider" aria-hidden="true"></div>
+          <div class="hero-brand-side" aria-label="Identidade institucional">
+            <img class="side-logo side-logo-ufu" src="./img/ufu.png" alt="Logo da UFU" />
+            <img
+              class="side-logo side-logo-pos"
+              src="./img/pos.png"
+              alt="Logo da Pos-Eletrica UFU"
+            />
+          </div>
+        </div>
+      </header>
+
+      <main class="main-stage">
+        <section class="panel arena-panel">
+          <div class="canvas-shell">
+            <div class="stage-overlay hud-bar">
+              <article class="hud-card">
+                <span class="hud-label">Geracao</span>
+                <strong id="generationValue">0</strong>
+              </article>
+              <article class="hud-card">
+                <span class="hud-label">Menor valor</span>
+                <strong id="bestFxValue">0.000000</strong>
+              </article>
+              <article class="hud-card">
+                <span class="hud-label">Diversidade</span>
+                <strong id="diversityValue">0%</strong>
+              </article>
+            </div>
+
+            <aside class="stage-overlay floating-sidebar control-sidebar is-open">
+              <button
+                id="sidebarToggleButton"
+                type="button"
+                class="sidebar-toggle sidebar-toggle-right"
+                aria-label="Recolher painel de parametros"
+                title="Recolher painel de parametros"
+              >
+                ‹
+              </button>
+
+              <div class="sidebar-surface">
+                <div class="sidebar-header">
+                  <p class="section-kicker">Simulacao</p>
+                  <h2>Par&acirc;metros</h2>
+                  <p id="statusBanner" class="status-banner">Inicializando simulacao...</p>
+                </div>
+
+                <div class="sidebar-tabs" role="tablist" aria-label="Tipos de configuracao">
+                  <button
+                    id="quickControlsTab"
+                    type="button"
+                    class="sidebar-tab is-active"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="quickControlsPanel"
+                  >
+                    Simula&ccedil;&atilde;o
+                  </button>
+                  <button
+                    id="defaultConfigTab"
+                    type="button"
+                    class="sidebar-tab"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="defaultConfigPanel"
+                  >
+                    DEFAULT_CONFIG
+                  </button>
+                </div>
+
+                <div class="sidebar-panels-wrap">
+                  <div class="sidebar-panels">
+                    <section
+                      id="quickControlsPanel"
+                      class="sidebar-tab-panel is-active"
+                      role="tabpanel"
+                      aria-labelledby="quickControlsTab"
+                    >
+                      <label class="sidebar-field" for="populationInput">
+                        <span class="field-label">Tamanho da popula&ccedil;&atilde;o</span>
+                        <div class="field-row">
+                          <input
+                            id="populationInput"
+                            class="range-input"
+                            type="range"
+                            min="10"
+                            max="200"
+                            step="2"
+                            value="80"
+                          />
+                          <span id="populationValue" class="field-value">80</span>
+                        </div>
+                      </label>
+
+                      <label class="sidebar-field" for="selectionMethodInput">
+                        <span class="field-label">M&eacute;todo de sele&ccedil;&atilde;o</span>
+                        <select id="selectionMethodInput" class="select-input">
+                          <option value="roulette">Roleta</option>
+                          <option value="tournament" selected>Torneio</option>
+                        </select>
+                      </label>
+
+                      <label for="elitismToggle" class="toggle-card sidebar-toggle-card">
+                        <span class="toggle-copy">
+                          <span class="toggle-title">Usar elitismo</span>
+                          <span class="toggle-subtitle">Preserva o melhor indiv&iacute;duo</span>
+                        </span>
+                        <input id="elitismToggle" class="toggle-input" type="checkbox" checked />
+                        <span class="toggle-switch" aria-hidden="true"></span>
+                      </label>
+
+                      <div class="formula-card">
+                        <span class="formula-card-label">Objetivo</span>
+                        <p id="objectiveValue" class="compact-note stage-objective">
+                          Objetivo: minimizar f(x, y)
+                        </p>
+                      </div>
+                    </section>
+
+                    <form
+                      id="defaultConfigForm"
+                      class="sidebar-tab-panel sidebar-config-form"
+                      role="tabpanel"
+                      aria-labelledby="defaultConfigTab"
+                      hidden
+                    >
+                      <p class="panel-note">
+                        Ajuste a configura&ccedil;&atilde;o base da arena e aplique para reiniciar a
+                        simula&ccedil;&atilde;o com os novos valores.
+                      </p>
+
+                      <div class="config-inline-grid">
+                        <label class="sidebar-field" for="configBitsInput">
+                          <span class="field-label">Bits por vari&aacute;vel</span>
+                          <input
+                            id="configBitsInput"
+                            class="text-input"
+                            type="number"
+                            min="2"
+                            max="24"
+                            step="1"
+                            value="12"
+                          />
+                        </label>
+
+                        <label class="sidebar-field" for="configPopulationInput">
+                          <span class="field-label">Popula&ccedil;&atilde;o</span>
+                          <input
+                            id="configPopulationInput"
+                            class="text-input"
+                            type="number"
+                            min="2"
+                            max="200"
+                            step="1"
+                            value="80"
+                          />
+                        </label>
+                      </div>
+
+                      <label class="sidebar-field config-slider-field" for="configPopulationSlider">
+                        <span class="field-label">Ajuste r&aacute;pido da popula&ccedil;&atilde;o</span>
+                        <div class="field-row">
+                          <input
+                            id="configPopulationSlider"
+                            class="range-input"
+                            type="range"
+                            min="2"
+                            max="200"
+                            step="1"
+                            value="80"
+                          />
+                          <span id="configPopulationValue" class="field-value">80</span>
+                        </div>
+                      </label>
+
+                      <div class="config-inline-grid">
+                        <label class="sidebar-field" for="configLowerBoundXInput">
+                          <span class="field-label">X m&iacute;nimo</span>
+                          <input
+                            id="configLowerBoundXInput"
+                            class="text-input"
+                            type="number"
+                            step="0.01"
+                            value="-2"
+                          />
+                        </label>
+
+                        <label class="sidebar-field" for="configUpperBoundXInput">
+                          <span class="field-label">X m&aacute;ximo</span>
+                          <input
+                            id="configUpperBoundXInput"
+                            class="text-input"
+                            type="number"
+                            step="0.01"
+                            value="2"
+                          />
+                        </label>
+                      </div>
+
+                      <div class="config-inline-grid">
+                        <label class="sidebar-field" for="configLowerBoundYInput">
+                          <span class="field-label">Y m&iacute;nimo</span>
+                          <input
+                            id="configLowerBoundYInput"
+                            class="text-input"
+                            type="number"
+                            step="0.01"
+                            value="-1"
+                          />
+                        </label>
+
+                        <label class="sidebar-field" for="configUpperBoundYInput">
+                          <span class="field-label">Y m&aacute;ximo</span>
+                          <input
+                            id="configUpperBoundYInput"
+                            class="text-input"
+                            type="number"
+                            step="0.01"
+                            value="3"
+                          />
+                        </label>
+                      </div>
+
+                      <div class="config-inline-grid">
+                        <label class="sidebar-field" for="configCrossoverRateInput">
+                          <span class="field-label">Taxa de crossover</span>
+                          <input
+                            id="configCrossoverRateInput"
+                            class="text-input"
+                            type="number"
+                            min="0"
+                            max="1"
+                            step="0.01"
+                            value="0.75"
+                          />
+                        </label>
+
+                        <label class="sidebar-field" for="configMutationRateInput">
+                          <span class="field-label">Taxa de muta&ccedil;&atilde;o</span>
+                          <input
+                            id="configMutationRateInput"
+                            class="text-input"
+                            type="number"
+                            min="0"
+                            max="1"
+                            step="0.01"
+                            value="0.06"
+                          />
+                        </label>
+                      </div>
+
+                      <div class="config-inline-grid">
+                        <label class="sidebar-field" for="configGenerationsInput">
+                          <span class="field-label">M&aacute;x. gera&ccedil;&otilde;es</span>
+                          <input
+                            id="configGenerationsInput"
+                            class="text-input"
+                            type="number"
+                            min="1"
+                            max="5000"
+                            step="1"
+                            value="140"
+                          />
+                        </label>
+
+                        <label class="sidebar-field" for="configTournamentSizeInput">
+                          <span class="field-label">Tamanho do torneio</span>
+                          <input
+                            id="configTournamentSizeInput"
+                            class="text-input"
+                            type="number"
+                            min="2"
+                            max="200"
+                            step="1"
+                            value="3"
+                          />
+                        </label>
+                      </div>
+
+                      <div class="config-inline-grid">
+                        <label class="sidebar-field" for="configSelectionMethodInput">
+                          <span class="field-label">Sele&ccedil;&atilde;o</span>
+                          <select id="configSelectionMethodInput" class="select-input">
+                            <option value="roulette">Roleta</option>
+                            <option value="tournament" selected>Torneio</option>
+                          </select>
+                        </label>
+
+                        <label class="sidebar-field" for="configEliteCountInput">
+                          <span class="field-label">Qtd. elitismo</span>
+                          <input
+                            id="configEliteCountInput"
+                            class="text-input"
+                            type="number"
+                            min="1"
+                            max="199"
+                            step="1"
+                            value="2"
+                          />
+                        </label>
+                      </div>
+
+                      <label for="configElitismToggle" class="toggle-card sidebar-toggle-card">
+                        <span class="toggle-copy">
+                          <span class="toggle-title">Ativar elitismo padr&atilde;o</span>
+                          <span class="toggle-subtitle">
+                            Define se o melhor indiv&iacute;duo &eacute; preservado
+                          </span>
+                        </span>
+                        <input
+                          id="configElitismToggle"
+                          class="toggle-input"
+                          type="checkbox"
+                          checked
+                        />
+                        <span class="toggle-switch" aria-hidden="true"></span>
+                      </label>
+
+                      <div class="sidebar-actions">
+                        <button
+                          id="applyDefaultConfigButton"
+                          type="submit"
+                          class="playback-button playback-primary sidebar-action-button"
+                        >
+                          Aplicar config
+                        </button>
+                        <button
+                          id="resetDefaultConfigButton"
+                          type="button"
+                          class="playback-button playback-muted sidebar-action-button"
+                        >
+                          Restaurar padr&otilde;es
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+
+                  <div id="parameterScrollRail" class="sidebar-scrollbar is-disabled">
+                    <input
+                      id="parameterScrollSlider"
+                      class="sidebar-scroll-slider"
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="1"
+                      value="0"
+                      aria-label="Rolar conteudo dos parametros"
+                      title="Rolar parametros"
+                    />
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <aside class="stage-overlay floating-sidebar stats-sidebar is-open">
+              <button
+                id="statsToggleButton"
+                type="button"
+                class="sidebar-toggle sidebar-toggle-left"
+                aria-label="Recolher painel de estatisticas"
+                title="Recolher painel de estatisticas"
+              >
+                ›
+              </button>
+
+              <div class="sidebar-surface">
+                <div class="sidebar-header">
+                  <p class="section-kicker">Estatisticas</p>
+                  <h2>Resultados</h2>
+                </div>
+
+                <div class="sidebar-content">
+                  <div class="coord-grid">
+                    <article class="coord-card">
+                      <span class="coord-label">Melhor X</span>
+                      <strong id="bestXValue">0.0000</strong>
+                    </article>
+                    <article class="coord-card">
+                      <span class="coord-label">Melhor Y</span>
+                      <strong id="bestYValue">0.0000</strong>
+                    </article>
+                  </div>
+
+                  <article class="stats-card-emphasis">
+                    <span class="coord-label">M&eacute;dia da popula&ccedil;&atilde;o</span>
+                    <strong id="averageValue">0.000000</strong>
+                  </article>
+
+                  <article class="stats-card-emphasis">
+                    <span class="coord-label">Melhor global</span>
+                    <strong id="bestGlobalSummary">f = 0.000000</strong>
+                  </article>
+                </div>
+              </div>
+            </aside>
+
+            <div class="stage-overlay formula-chip">
+              <details class="mouse-help">
+                <summary
+                  class="mouse-help-trigger"
+                  aria-label="Mostrar comandos do mouse"
+                  title="Mostrar comandos do mouse"
+                >
+                  i
+                </summary>
+                <div class="mouse-help-card">
+                  <strong>Comandos do mouse</strong>
+                  <span>Bot&atilde;o direito: rotacionar</span>
+                  <span>Bot&atilde;o esquerdo: mover a vis&atilde;o</span>
+                  <span>Roda do mouse: zoom</span>
+                  <span>Duplo clique: recentralizar</span>
+                </div>
+              </details>
+              <p id="studyFunctionValue" class="compact-note arena-note">
+                f(x, y) = (1 - x)^2 + 100 * (y - x^2)^2
+              </p>
+            </div>
+
+            <div class="stage-overlay playback-bar" aria-label="Controles de reproducao">
+              <button
+                id="resetButton"
+                type="button"
+                class="playback-button playback-muted"
+                aria-label="Reiniciar simulacao"
+                title="Reiniciar simulacao"
+              >
+                ↺
+              </button>
+              <button
+                id="autoButton"
+                type="button"
+                class="playback-button playback-primary"
+                aria-label="Executar simulacao"
+                title="Executar simulacao"
+              >
+                Executar
+              </button>
+              <button
+                id="stepButton"
+                type="button"
+                class="playback-button playback-muted"
+                aria-label="Avancar uma geracao"
+                title="Avancar uma geracao"
+              >
+                ›
+              </button>
+
+              <div class="playback-divider"></div>
+
+              <div class="playback-speed">
+                <span class="playback-speed-label">Velocidade</span>
+                <input id="speedSlider" type="range" min="1" max="12" value="5" />
+                <span id="speedValue">5x</span>
+              </div>
+
+              <button
+                id="fullscreenButton"
+                type="button"
+                class="playback-button playback-muted"
+                aria-label="Alternar tela cheia"
+                title="Alternar tela cheia"
+              >
+                ⤢
+              </button>
+            </div>
+
+            <div class="stage-overlay legend-floating">
+              <span><i class="swatch function"></i>Superf&iacute;cie</span>
+              <span><i class="swatch agents"></i>Agentes</span>
+              <span><i class="swatch champion"></i>Campe&atilde;o</span>
+              <span><i class="swatch optimum"></i>&Oacute;timo</span>
+            </div>
+
+            <canvas id="arenaCanvas" width="1280" height="680"></canvas>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
